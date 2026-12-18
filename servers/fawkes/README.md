@@ -7,6 +7,7 @@ gateway and retains its existing DNS and DHCP settings.
 
 - [Uptime Kuma deployment and validation](uptime-kuma/README.md)
 - [Unbound deployment, validation, and AdGuard Home integration](unbound/README.md)
+- [Home Assistant deployment, backup, and updates](home-assistant/README.md)
 
 | Host path | Purpose |
 | --- | --- |
