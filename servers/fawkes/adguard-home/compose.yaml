@@ -1,0 +1,41 @@
+name: fawkes-adguard-home
+
+services:
+  adguard-home:
+    image: adguard/adguardhome:v1.0.2@sha256:bf07bd1fcdc47c4b5878897442d77ff8ed103de9cbe65c6b1d868829bf86d152
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ:-UTC}
+    ports:
+      # O DNS usa o IPv4 da LAN. O systemd-resolved mantém o loopback.
+      - target: 53
+        published: "53"
+        host_ip: ${FAWKES_LAN_IP:?Set FAWKES_LAN_IP in .env}
+        protocol: udp
+      - target: 53
+        published: "53"
+        host_ip: ${FAWKES_LAN_IP:?Set FAWKES_LAN_IP in .env}
+        protocol: tcp
+      # O painel administrativo usa o mesmo IPv4 da LAN.
+      - target: 3000
+        published: "3000"
+        host_ip: ${FAWKES_LAN_IP:?Set FAWKES_LAN_IP in .env}
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: ${HOMELAB_DATA_DIR:?Set HOMELAB_DATA_DIR in .env}/adguard-home/conf
+        target: /opt/adguardhome/conf
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOMELAB_DATA_DIR:?Set HOMELAB_DATA_DIR in .env}/adguard-home/work
+        target: /opt/adguardhome/work
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

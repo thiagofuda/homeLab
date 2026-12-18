@@ -1,0 +1,17 @@
+# Mantém configurações locais e credenciais fora do repositório.
+.env
+.env.*
+!.env.example
+.aws/
+.ssh/
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Ignora backups e diretórios locais de execução.
+/data/
+backups/
+AdGuardHome.yaml
+*.log
