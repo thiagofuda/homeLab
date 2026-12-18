@@ -1,0 +1,24 @@
+name: fawkes-uptime-kuma
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.5.13-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ:-UTC}
+    ports:
+      # A interface web é acessada por túnel SSH.
+      - "127.0.0.1:3001:3001/tcp"
+    volumes:
+      - type: bind
+        source: ${HOMELAB_DATA_DIR:?Set HOMELAB_DATA_DIR in .env}/uptime-kuma
+        target: /app/data
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

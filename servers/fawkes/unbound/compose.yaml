@@ -1,0 +1,43 @@
+name: fawkes-unbound
+
+services:
+  unbound:
+    image: madnuttah/unbound:1.26.3-0@sha256:27e9eb7abeb377fd76b9175e6b14bf9b5f62addb0fbba6c91b29f0f8b5307319
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/usr/local/unbound/unbound.d/sbin/unbound"]
+    command: ["-d", "-c", "/usr/local/unbound/unbound.conf"]
+    # A imagem usa uma verificação própria para a configuração padrão.
+    healthcheck:
+      disable: true
+    volumes:
+      - type: bind
+        source: ./unbound.conf
+        target: /usr/local/unbound/unbound.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOMELAB_DATA_DIR:?Set HOMELAB_DATA_DIR in .env}/unbound
+        target: /var/lib/unbound
+        bind:
+          create_host_path: false
+    networks:
+      dns:
+        # Endereço estável do upstream para evitar resolução de nomes na inicialização.
+        ipv4_address: 172.30.53.2
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  dns:
+    name: fawkes-dns
+    external: true
