@@ -5,6 +5,9 @@ application has its own Docker Compose project. The first service is AdGuard
 Home, an optional DNS resolver for LAN clients. The router remains the network
 gateway and retains its existing DNS and DHCP settings.
 
+- [Uptime Kuma deployment and validation](uptime-kuma/README.md)
+- [Unbound deployment, validation, and AdGuard Home integration](unbound/README.md)
+
 | Host path | Purpose |
 | --- | --- |
 | `/opt/homelab/repository` | Git checkout |

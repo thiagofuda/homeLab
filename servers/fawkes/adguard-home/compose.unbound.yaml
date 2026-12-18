@@ -1,0 +1,11 @@
+# Inclua este arquivo somente durante a integração manual.
+services:
+  adguard-home:
+    networks:
+      default: {}
+      dns: {}
+
+networks:
+  dns:
+    name: fawkes-dns
+    external: true
