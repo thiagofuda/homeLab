@@ -6,22 +6,16 @@ Configurations and notes for a personal lab environment.
 
 ### Dumbledore
 
-VPS hosted on DigitalOcean.
+Runs InfraLab on Ubuntu with Docker Compose and Nginx. A systemd timer handles
+Let's Encrypt certificate renewal.
 
-Runs Ubuntu, Docker Compose, and Nginx, with HTTPS certificates from Let's Encrypt. Certificate renewal is handled by a systemd timer.
-
-SSH access uses keys, and the server is protected by DigitalOcean Cloud Firewall.
-
-Currently hosts [InfraLab](https://infralab.fuda.com.br).
-
-- [InfraLab application code](https://github.com/thiagofuda/NetworkLab)
 - [Dumbledore configuration and notes](servers/dumbledore/README.md)
 
 ### Fawkes
 
-Directory reserved for another server or future experiments.
+Residential server running Ubuntu 24.04 LTS. Applications are managed with Docker Compose, one project per service.
 
-There is no active server under this name yet.
+- [Fawkes deployment and validation guide](servers/fawkes/README.md)
 
 ## Repository structure
 
@@ -32,9 +26,11 @@ servers/
 │   ├── systemd/
 │   └── README.md
 └── fawkes/
+    ├── adguard-home/
+    │   ├── .env.example
+    │   └── compose.yaml
+    └── README.md
 ```
-
-Installation and configuration notes are in `servers/dumbledore/README.md`.
 
 ## Technologies
 
@@ -45,10 +41,11 @@ Installation and configuration notes are in `servers/dumbledore/README.md`.
 - GitHub Actions
 - Shell scripts
 
-## Notes
+## Public repository
 
-This repository contains configurations and documentation for a personal lab environment.
-
-Passwords, private keys, and other sensitive information should not be committed.
-
-The structure may change as more servers, services, and experiments are added.
+Use placeholders for private addresses, usernames, and endpoints in examples.
+Keep real values in local configuration or deployment secrets. Keep credentials,
+local network details, application data, backups, and unredacted logs out of
+commits, issues, and pull requests. Review staged changes before committing and
+use your GitHub `noreply` address for commit metadata.
+[GitHub commit email settings](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
