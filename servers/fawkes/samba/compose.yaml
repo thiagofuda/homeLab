@@ -1,0 +1,46 @@
+name: fawkes-samba
+
+services:
+  samba:
+    image: ghcr.io/servercontainers/samba:smbd-only-a3.24.2-s4.23.8-r0@sha256:42baba3bb5b0628fc6a50ca707308474718772cc3d11450dee11dafc1d3a6785
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/bin/sh", "/etc/samba/start.sh"]
+    environment:
+      SAMBA_USER: ${SAMBA_USER:?Set SAMBA_USER in .env}
+      SAMBA_PASSWORD: ${SAMBA_PASSWORD:?Set SAMBA_PASSWORD in .env}
+    ports:
+      # Publica somente SMB direto no IPv4 da LAN.
+      - target: 445
+        published: "445"
+        host_ip: ${FAWKES_LAN_IP:?Set FAWKES_LAN_IP in .env}
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: ${HOMELAB_DATA_DIR:?Set HOMELAB_DATA_DIR in .env}/samba
+        target: /shares/compartilhado
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./smb.conf
+        target: /etc/samba/smb.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./start.sh
+        target: /etc/samba/start.sh
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "smbcontrol", "smbd", "ping"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
