@@ -1,0 +1,106 @@
+name: fawkes-beszel
+
+services:
+  beszel:
+    image: henrygd/beszel:0.21.2@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_URL: http://${FAWKES_LAN_IP:?Set FAWKES_LAN_IP in .env}:8090
+    ports:
+      # O painel é o único serviço publicado no IPv4 da LAN.
+      - target: 8090
+        published: "8090"
+        host_ip: ${FAWKES_LAN_IP:?Set FAWKES_LAN_IP in .env}
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: ${HOMELAB_DATA_DIR:?Set HOMELAB_DATA_DIR in .env}/beszel/hub
+        target: /beszel_data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOMELAB_DATA_DIR:?Set HOMELAB_DATA_DIR in .env}/beszel/agent-socket
+        target: /beszel_socket
+        read_only: true
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  beszel-agent:
+    image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    # A rede do host permite medir o tráfego das interfaces físicas.
+    network_mode: host
+    depends_on:
+      - docker-proxy
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      KEY: ${BESZEL_KEY:-}
+      DOCKER_HOST: unix:///docker-proxy/docker.sock
+      DOCKER_IMAGE_CHECK: "false"
+      FILESYSTEM: /var/lib/beszel-agent
+    volumes:
+      - type: bind
+        source: ${HOMELAB_DATA_DIR:?Set HOMELAB_DATA_DIR in .env}/beszel/agent
+        target: /var/lib/beszel-agent
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOMELAB_DATA_DIR:?Set HOMELAB_DATA_DIR in .env}/beszel/agent-socket
+        target: /beszel_socket
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOMELAB_DATA_DIR:?Set HOMELAB_DATA_DIR in .env}/beszel/docker-proxy
+        target: /docker-proxy
+        read_only: true
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  docker-proxy:
+    image: haproxy:3.2.29-alpine@sha256:b0277d2d1dd31051fc74fe5f81b3ed1c9df10046b43a5ec3cf7eb3ce1e7a7d62
+    restart: unless-stopped
+    # O socket do Docker fica disponível somente neste contêiner.
+    network_mode: none
+    user: "0:0"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./haproxy.cfg
+        target: /usr/local/etc/haproxy/haproxy.cfg
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOMELAB_DATA_DIR:?Set HOMELAB_DATA_DIR in .env}/beszel/docker-proxy
+        target: /docker-proxy
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
